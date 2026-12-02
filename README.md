@@ -1,14 +1,31 @@
-# {{description}}
+# Quickly create, use and delete temporary directories in Go
 
-[![Latest version](https://img.shields.io/github/v/release/{{owner}}/{{repository}}?style=flat-square)](https://github.com/{{owner}}/{{repository}}/releases)
-[![Tests](https://img.shields.io/github/actions/workflow/status/{{owner}}/{{repository}}/ci.yml?branch=main&style=flat-square)](https://github.com/{{owner}}/{{repository}}/actions/workflows/ci.yml)
-[![Go Reference](https://pkg.go.dev/badge/github.com/{{owner}}/{{repository}}.svg)](https://pkg.go.dev/github.com/{{owner}}/{{repository}})
+[![Latest version](https://img.shields.io/github/v/release/spatie/temporary-directory-go?style=flat-square)](https://github.com/spatie/temporary-directory-go/releases)
+[![Tests](https://img.shields.io/github/actions/workflow/status/spatie/temporary-directory-go/ci.yml?branch=main&style=flat-square)](https://github.com/spatie/temporary-directory-go/actions/workflows/ci.yml)
+[![Go Reference](https://pkg.go.dev/badge/github.com/spatie/temporary-directory-go.svg)](https://pkg.go.dev/github.com/spatie/temporary-directory-go)
 
-{{description}}
+This package allows you to quickly create, use and delete a temporary directory in the system's temporary directory. It is the Go port of [spatie/temporary-directory](https://github.com/spatie/temporary-directory).
+
+Here's a quick example on how to create a temporary directory and delete it:
+
+```go
+dir, err := temporarydirectory.New()
+if err != nil {
+    return err
+}
+defer dir.Close()
+
+path, err := dir.PathFor("temporaryfile.txt")
+if err != nil {
+    return err
+}
+// Write temporary data to path.
+_ = path
+```
 
 ## Support us
 
-[<img src="https://spatie.be/github-ad-image/{{repository}}.jpg" alt="Support Spatie's open source work" width="419px" />](https://spatie.be/github-ad-click/{{repository}})
+[<img src="https://spatie.be/github-ad-image/temporary-directory-go.jpg" alt="Support Spatie's open source work" width="419px" />](https://spatie.be/github-ad-click/temporary-directory-go)
 
 We invest a lot of resources into creating [best in class open source packages](https://spatie.be/open-source). You can support us by [buying one of our paid products](https://spatie.be/open-source/support-us).
 
@@ -16,23 +33,33 @@ We highly appreciate you sending us a postcard from your hometown, mentioning wh
 
 ## Installation
 
-Requires Go 1.27 or newer. After the first release:
+Requires Go 1.27 or newer.
 
 ```sh
-go get github.com/{{owner}}/{{repository}}@v0.1.0
+go get github.com/spatie/temporary-directory-go@v0.1.0
 ```
-
-During development, use `go work init . ../{{repository}}` from a neighboring application instead of committing a local `replace` directive.
 
 ## Usage
 
 ```go
-import "github.com/{{owner}}/{{repository}}"
+import "github.com/spatie/temporary-directory-go"
 
-greeting := {{package_name}}.Greet("Freek")
+dir, err := temporarydirectory.New(
+    temporarydirectory.WithName("my-directory"),
+    temporarydirectory.WithLocation("/path/to/temporary-directories"),
+    temporarydirectory.WithPermission(0700),
+)
+if err != nil {
+    return err
+}
+defer dir.Close()
 ```
 
-See the [documentation](https://spatie.be/docs/{{repository}}/v1/introduction).
+See the [documentation](https://spatie.be/docs/temporary-directory-go/v1/introduction) or [read it on GitHub](docs/introduction.md) for naming, force creation, paths, emptying and cleanup.
+
+`New` replaces PHP's constructor followed by `create()` or `make()`. Options configure the directory before creation. `Path()` returns the root, while `PathFor()` creates child directories and returns their paths. `Empty()` removes contents, and `Delete()` or `Close()` removes the root too. Filesystem failures return Go errors.
+
+Use `defer dir.Close()` instead of PHP's `deleteWhenDestroyed()`. Go garbage collection does not provide deterministic scope cleanup. Random names replace timestamp-based names. Creation permissions default to `0777`, subject to umask, matching PHP. Use `WithPermission(0700)` for private data. Windows uses inherited ACLs.
 
 ## Testing
 
@@ -54,8 +81,9 @@ Please review [our security policy](SECURITY.md) on how to report security vulne
 
 ## Credits
 
+- [Alex Vanderbist](https://github.com/AlexVanderbist)
 - [Freek Van der Herten](https://github.com/freekmurze)
-- [All Contributors](https://github.com/{{owner}}/{{repository}}/graphs/contributors)
+- [All Contributors](https://github.com/spatie/temporary-directory-go/graphs/contributors)
 
 ## License
 
