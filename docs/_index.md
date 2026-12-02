@@ -1,6 +1,6 @@
 ---
 title: v1
-slogan: {{description_quoted}}
-githubUrl: https://github.com/{{owner}}/{{repository}}
+slogan: "Quickly create, use and delete temporary directories in Go"
+githubUrl: https://github.com/spatie/temporary-directory-go
 branch: main
 ---

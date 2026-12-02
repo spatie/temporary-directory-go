@@ -1,3 +1,3 @@
-module github.com/spatie/package-skeleton-go
+module github.com/spatie/temporary-directory-go
 
 go 1.27
