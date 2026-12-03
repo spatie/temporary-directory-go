@@ -8,21 +8,21 @@ This package allows you to quickly create, use and delete a temporary directory 
 Here's a quick example on how to create a temporary directory and delete it:
 
 ```go
-dir, err := temporarydirectory.New()
-if err != nil {
-    return err
-}
-defer dir.Close()
+func writeTemporaryFile() error {
+    dir, err := temporarydirectory.New()
+    if err != nil {
+        return err
+    }
+    defer dir.Close()
 
-path, err := dir.PathFor("temporaryfile.txt")
-if err != nil {
-    return err
+    if err := os.WriteFile(filepath.Join(dir.Path(), "temporaryfile.txt"), []byte("temporary data"), 0600); err != nil {
+        return err
+    }
+    return dir.Close()
 }
-// Write temporary data to path.
-_ = path
 ```
 
-Import `github.com/spatie/temporary-directory-go` and place the example inside a function returning `error`.
+Import `os`, `path/filepath` and `github.com/spatie/temporary-directory-go`. The final `Close` returns cleanup errors. The deferred call provides best-effort cleanup if an earlier operation fails.
 
 You can customize the name, location, permissions and overwrite behaviour. Use `defer dir.Close()` for scope-based cleanup instead of PHP's `deleteWhenDestroyed()`.
 

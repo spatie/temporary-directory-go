@@ -9,19 +9,21 @@ This package allows you to quickly create, use and delete a temporary directory 
 Here's a quick example on how to create a temporary directory and delete it:
 
 ```go
-dir, err := temporarydirectory.New()
-if err != nil {
-    return err
-}
-defer dir.Close()
+func writeTemporaryFile() error {
+    dir, err := temporarydirectory.New()
+    if err != nil {
+        return err
+    }
+    defer dir.Close()
 
-path, err := dir.PathFor("temporaryfile.txt")
-if err != nil {
-    return err
+    if err := os.WriteFile(filepath.Join(dir.Path(), "temporaryfile.txt"), []byte("temporary data"), 0600); err != nil {
+        return err
+    }
+    return dir.Close()
 }
-// Write temporary data to path.
-_ = path
 ```
+
+Import `os`, `path/filepath` and `github.com/spatie/temporary-directory-go`.
 
 ## Support us
 
@@ -44,18 +46,16 @@ go get github.com/spatie/temporary-directory-go@v0.1.0
 ```go
 import "github.com/spatie/temporary-directory-go"
 
-dir, err := temporarydirectory.New(
-    temporarydirectory.WithName("my-directory"),
-    temporarydirectory.WithLocation("/path/to/temporary-directories"),
-    temporarydirectory.WithPermission(0700),
-)
-if err != nil {
-    return err
+func createPrivateDirectory() (*temporarydirectory.Directory, error) {
+    return temporarydirectory.New(
+        temporarydirectory.WithName("my-directory"),
+        temporarydirectory.WithLocation("/path/to/temporary-directories"),
+        temporarydirectory.WithPermission(0700),
+    )
 }
-defer dir.Close()
 ```
 
-See the [documentation](https://spatie.be/docs/temporary-directory-go/v1/introduction) or [read it on GitHub](docs/introduction.md) for naming, force creation, paths, emptying and cleanup.
+The caller owns the returned directory and must close it. See the [documentation](https://spatie.be/docs/temporary-directory-go/v1/introduction) or [read it on GitHub](docs/introduction.md) for naming, force creation, paths, emptying and cleanup.
 
 `New` replaces PHP's constructor followed by `create()` or `make()`. Options configure the directory before creation. `Path()` returns the root, while `PathFor()` creates child directories and returns their paths. `Empty()` removes contents, and `Delete()` or `Close()` removes the root too. Filesystem failures return Go errors.
 

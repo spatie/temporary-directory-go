@@ -81,9 +81,7 @@ path, err := dir.PathFor("dumps/datadump.dat")
 if err != nil {
     return err
 }
-if err := os.WriteFile(path, []byte("temporary data"), 0600); err != nil {
-    return err
-}
+return os.WriteFile(path, []byte("temporary data"), 0600)
 ```
 
 Import `os` for file operations. `Path()` returns the root without modifying the filesystem. `PathFor("abc/123/xyz")` creates nested directories. As in PHP, a child containing a dot is treated as a file path, and only its parent directories are created. The file itself is not created. Unlike PHP, dots in the root location do not affect this decision. To create a dotted directory or a file without an extension, use `os.MkdirAll` or `os.WriteFile` with `filepath.Join(dir.Path(), name)` explicitly.
@@ -95,9 +93,7 @@ Leading and trailing `/` are stripped. Paths containing parent components are re
 Use `Empty` to delete all the files inside the temporary directory:
 
 ```go
-if err := dir.Empty(); err != nil {
-    return err
-}
+return dir.Empty()
 ```
 
 The root is recreated with the configured permissions. Recursive deletion does not follow symbolic links.
@@ -107,9 +103,7 @@ The root is recreated with the configured permissions. Recursive deletion does n
 Once you're done processing your temporary data you can delete the entire temporary directory using `Delete`. All files inside of it will be deleted:
 
 ```go
-if err := dir.Delete(); err != nil {
-    return err
-}
+return dir.Delete()
 ```
 
 Deleting an absent directory succeeds. `dir.Exists()` reports whether the root exists. Use `os.Stat(dir.Path())` when you need to distinguish a missing directory from a permission error. Filesystem errors retain their standard Go error types, so `errors.Is` and `errors.As` work.
