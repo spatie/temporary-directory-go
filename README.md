@@ -57,9 +57,9 @@ func createPrivateDirectory() (*temporarydirectory.Directory, error) {
 
 The caller owns the returned directory and must close it. See the [documentation](https://spatie.be/docs/temporary-directory-go/v1/introduction) or [read it on GitHub](docs/introduction.md) for naming, force creation, paths, emptying and cleanup.
 
-`New` replaces PHP's constructor followed by `create()` or `make()`. Options configure the directory before creation. `Path()` returns the root, while `PathFor()` creates child directories and returns their paths. `Empty()` removes contents, and `Delete()` or `Close()` removes the root too. Filesystem failures return Go errors.
+Use `PathFor` to determine the full path to a file or directory inside the temporary directory. `Empty` deletes its contents. `Delete` removes the directory and all files inside it.
 
-Use `defer dir.Close()` instead of PHP's `deleteWhenDestroyed()`. Go garbage collection does not provide deterministic scope cleanup. Random names replace timestamp-based names. Creation permissions default to `0777`, subject to umask, matching PHP. Use `WithPermission(0700)` for private data. Windows uses inherited ACLs.
+To delete the directory when your function returns, use `defer dir.Close()`. Go garbage collection does not clean it up for you.
 
 ## Testing
 
